@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UK Property Asbestos Risk Check</title>
+<style>
+  :root {
+    --navy: #0b2545;
+    --blue: #1d4ed8;
+    --green: #15803d;
+    --amber: #b45309;
+    --red: #b91c1c;
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --border: #dbe2ea;
+    --text: #1f2937;
+    --muted: #6b7280;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 1.5rem; color: var(--navy); margin: 0 0 6px; }
+  .subtitle { color: var(--muted); font-size: 0.95rem; margin: 0; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    color: var(--navy);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin: 12px 0 4px; color: #374151; }
+  label:first-of-type { margin-top: 0; }
+  input[type=text], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type=text]:focus, select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  button {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+  button:hover { background: #1741b3; }
+  button.secondary {
+    background: #fff;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+  }
+  button.secondary:hover { background: #eef2ff; }
+  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  #addressResult, #ageStep, #checklistStep, #resultCard { display: none; }
+  .address-box {
+    background: #f0f5ff;
+    border: 1px solid #c7d7fb;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+  .link-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .link-btn {
+    display: inline-block;
+    font-size: 0.85rem;
+    padding: 8px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fafbfc;
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .link-btn:hover { background: #eef2ff; }
+  fieldset { border: none; padding: 0; margin: 0; }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f2f5;
+    font-size: 0.9rem;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input { margin-top: 3px; }
+  .check-item .label-main { font-weight: 500; }
+  .check-item .label-sub { color: var(--muted); font-size: 0.8rem; }
+  #resultCard.low { border-left: 6px solid var(--green); }
+  #resultCard.medium { border-left: 6px solid var(--amber); }
+  #resultCard.high { border-left: 6px solid var(--red); }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .badge.low { background: var(--green); }
+  .badge.medium { background: var(--amber); }
+  .badge.high { background: var(--red); }
+  #resultCard ul { margin: 8px 0; padding-left: 20px; font-size: 0.9rem; }
+  #resultCard li { margin-bottom: 4px; }
+  .disclaimer {
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+    padding-top: 12px;
+    line-height: 1.5;
+  }
+  .error-msg { color: var(--red); font-size: 0.85rem; margin-top: 8px; display: none; }
+  .flag-note {
+    background: #fff7ed;
+    border: 1px solid #fde3b8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>UK Property Asbestos Risk Check</h1>
+    <p class="subtitle">Find a property, check its likely age, and get an asbestos risk read-out based on HSE guidance.</p>
+  </header>
+
+  <!-- Step 1: Address -->
+  <div class="card" id="step1">
+    <h2><span class="step-num">1</span> Find the property</h2>
+    <div class="row">
+      <div>
+        <label for="houseInput">House number or name</label>
+        <input type="text" id="houseInput" placeholder="e.g. 14 or The Cottage">
+      </div>
+      <div>
+        <label for="postcodeInput">Postcode</label>
+        <input type="text" id="postcodeInput" placeholder="e.g. SW1A 1AA">
+      </div>
+    </div>
+    <button onclick="lookupAddress()">Find address</button>
+    <div class="error-msg" id="addressError"></div>
+
+    <div id="addressResult">
+      <div class="address-box" id="addressText"></div>
+      <div class="link-row" id="linkRow"></div>
+    </div>
+  </div>
+
+  <!-- Step 2: Age -->
+  <div class="card" id="ageStep">
+    <h2><span class="step-num">2</span> When was it built or last significantly refurbished?</h2>
+    <p class="hint">Asbestos was banned in the UK from 2000. Use the EPC and map links above to check &mdash; the EPC certificate often states a "construction age band", and older aerial/street imagery can help confirm the building predates a certain date.</p>
+    <select id="ageBand">
+      <option value="">Select an age band&hellip;</option>
+      <option value="pre1900">Before 1900</option>
+      <option value="1900-1929">1900 &ndash; 1929</option>
+      <option value="1930-1949">1930 &ndash; 1949</option>
+      <option value="1950-1966">1950 &ndash; 1966</option>
+      <option value="1967-1975">1967 &ndash; 1975</option>
+      <option value="1976-1982">1976 &ndash; 1982</option>
+      <option value="1983-1999">1983 &ndash; 1999</option>
+      <option value="2000plus">2000 or later</option>
+      <option value="unsure">Not sure / can't confirm</option>
+    </select>
+
+    <label style="margin-top:16px;">Has it had major refurbishment or extension work since it was built?</label>
+    <select id="refurb">
+      <option value="no">No / not that I'm aware of</option>
+      <option value="pre2000">Yes, before 2000</option>
+      <option value="post2000">Yes, in 2000 or later only</option>
+      <option value="unsure">Not sure</option>
+    </select>
+
+    <button onclick="showChecklist()">Continue</button>
+  </div>
+
+  <!-- Step 3: Checklist -->
+  <div class="card" id="checklistStep">
+    <h2><span class="step-num">3</span> A few quick checks</h2>
+    <fieldset id="checklist">
+      <div class="check-item">
+        <input type="checkbox" id="c_domestic" value="communal">
+        <div><label for="c_domestic" style="margin:0;" class="label-main">This is a shared/communal area</label>
+        <div class="label-sub">Halls, stairwells, lift shafts, roof spaces in flats or converted buildings &mdash; the legal "duty to manage" applies here.</div></div>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c_nondomestic" value="nondomestic">
+        <div><label for="c_nondomestic" style="margin:0;" class="label-main">This is a non-domestic property</label>
+        <div class="label-sub">Shop, office, industrial unit etc. &mdash; the legal duty to manage asbestos applies to the whole building.</div></div>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c_artex" value="artex">
+        <div><label for="c_artex" style="margin:0;" class="label-main">Textured coating on ceilings/walls (Artex-style)</label>
+        <div class="label-sub">Common in properties decorated up to the late 1990s.</div></div>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c_cement" value="cement">
+        <div><label for="c_cement" style="margin:0;" class="label-main">Corrugated cement roofing or cement pipes/flues</label>
+        <div class="label-sub">Garages, sheds, outbuildings, old guttering/downpipes.</div></div>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c_lagging" value="lagging">
+        <div><label for="c_lagging" style="margin:0;" class="label-main">Lagging on old pipes or boilers, or an old water tank/cistern</label>
+        <div class="label-sub">Often found in lofts, airing cupboards or basements.</div></div>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c_tiles" value="tiles">
+        <div><label for="c_tiles" style="margin:0;" class="label-main">Old vinyl or thermoplastic floor tiles</label>
+        <div class="label-sub">Especially small square tiles under carpet or newer flooring.</div></div>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c_board" value="board">
+        <div><label for="c_board" style="margin:0;" class="label-main">Panels resembling plasterboard around boilers, ceilings, or door panels</label>
+        <div class="label-sub">Could be asbestos insulating board (AIB).</div></div>
+      </div>
+      <div class="check-item">
+        <input type="checkbox" id="c_renovation" value="renovation">
+        <div><label for="c_renovation" style="margin:0;" class="label-main">Planning renovation, extension, or demolition work</label>
+        <div class="label-sub">A refurbishment/demolition survey is required by law before intrusive work on relevant buildings.</div></div>
+      </div>
+    </fieldset>
+    <button onclick="calculateRisk()">Get my risk read-out</button>
+  </div>
+
+  <!-- Result -->
+  <div class="card" id="resultCard">
+    <span class="badge" id="riskBadge"></span>
+    <h2 id="riskHeadline" style="margin-bottom:8px;"></h2>
+    <div id="riskBody"></div>
+    <div class="flag-note" id="legalNote" style="display:none;"></div>
+    <button class="secondary" onclick="resetAll()">Start again</button>
+    <div class="disclaimer">
+      This tool gives a general risk indication based on HSE/gov.uk guidance (properties built or refurbished before 2000 may contain asbestos-containing materials). It is not a substitute for a professional asbestos survey. If you suspect asbestos, do not disturb it &mdash; seek advice from a UKAS-accredited surveyor or your local authority's environmental health team. See <a href="https://www.gov.uk/asbestos-in-home" target="_blank" rel="noopener">gov.uk/asbestos-in-home</a>.
+    </div>
+  </div>
+</div>
+
+<script>
+let currentAddress = "";
+let currentPostcode = "";
+
+async function lookupAddress() {
+  const house = document.getElementById('houseInput').value.trim();
+  const postcodeRaw = document.getElementById('postcodeInput').value.trim();
+  const errorEl = document.getElementById('addressError');
+  errorEl.style.display = 'none';
+
+  if (!postcodeRaw) {
+    errorEl.textContent = 'Please enter a postcode.';
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  const postcode = postcodeRaw.replace(/\s+/g, '');
+
+  try {
+    const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(postcode)}`);
+    const data = await res.json();
+
+    if (data.status !== 200) {
+      errorEl.textContent = "Postcode not found. Please check and try again.";
+      errorEl.style.display = 'block';
+      document.getElementById('addressResult').style.display = 'none';
+      return;
+    }
+
+    const r = data.result;
+    currentPostcode = r.postcode;
+    currentAddress = `${house ? house + ', ' : ''}${r.postcode}`;
+
+    document.getElementById('addressText').innerHTML = `
+      <strong>${house ? house + ', ' : ''}${r.postcode}</strong><br>
+      ${r.admin_ward ? r.admin_ward + ', ' : ''}${r.admin_district || ''}${r.admin_county ? ', ' + r.admin_county : ''}<br>
+      ${r.region || ''}, ${r.country || ''}
+    `;
+
+    const q = encodeURIComponent(currentAddress);
+    document.getElementById('linkRow').innerHTML = `
+      <a class="link-btn" target="_blank" rel="noopener" href="https://find-energy-certificate.service.gov.uk/find-a-certificate/search-by-postcode?postcode=${encodeURIComponent(r.postcode)}">Check EPC register &rarr;</a>
+      <a class="link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">View on Google Maps &rarr;</a>
+      <a class="link-btn" target="_blank" rel="noopener" href="https://earth.google.com/web/search/${q}">View on Google Earth &rarr;</a>
+    `;
+
+    document.getElementById('addressResult').style.display = 'block';
+    document.getElementById('ageStep').style.display = 'block';
+  } catch (e) {
+    errorEl.textContent = 'Could not reach the postcode lookup service. Check your connection and try again.';
+    errorEl.style.display = 'block';
+  }
+}
+
+function showChecklist() {
+  const ageBand = document.getElementById('ageBand').value;
+  if (!ageBand) {
+    alert('Please select an age band (or "Not sure") to continue.');
+    return;
+  }
+  document.getElementById('checklistStep').style.display = 'block';
+  document.getElementById('checklistStep').scrollIntoView({behavior: 'smooth'});
+}
+
+function calculateRisk() {
+  const ageBand = document.getElementById('ageBand').value;
+  const refurb = document.getElementById('refurb').value;
+  const flags = Array.from(document.querySelectorAll('#checklist input[type=checkbox]:checked')).map(c => c.value);
+
+  const preBandsSet = ['pre1900','1900-1929','1930-1949','1950-1966','1967-1975','1976-1982','1983-1999'];
+  const builtPre2000 = preBandsSet.includes(ageBand);
+  const builtUnsure = ageBand === 'unsure';
+  const refurbPre2000 = refurb === 'pre2000';
+  const refurbUnsure = refurb === 'unsure';
+
+  const materialFlags = flags.filter(f => ['artex','cement','lagging','tiles','board'].includes(f));
+  const legalFlags = flags.filter(f => ['communal','nondomestic'].includes(f));
+  const renovationPlanned = flags.includes('renovation');
+
+  let level, headline, body = [];
+
+  if (ageBand === '2000plus' && refurb === 'no') {
+    level = 'low';
+    headline = 'Low likelihood of asbestos-containing materials';
+    body.push("The property was reportedly built in 2000 or later, with no refurbishment noted. Asbestos was banned in the UK from 2000, so materials installed after this date should not contain it.");
+    if (materialFlags.length) {
+      body.push("However, you flagged some materials that are commonly associated with asbestos (" + materialFlagLabels(materialFlags) + "). Double-check the build date is accurate, especially for any outbuildings or older extensions, as these are sometimes older than the main house.");
+    }
+  } else if (builtPre2000 || refurbPre2000 || materialFlags.length >= 2) {
+    level = 'high';
+    headline = 'Likely to contain asbestos-containing materials';
+    body.push("Based on HSE guidance, any building built or refurbished before 2000 is likely to contain asbestos-containing materials (ACMs) somewhere in its fabric.");
+    if (materialFlags.length) {
+      body.push("You also flagged: " + materialFlagLabels(materialFlags) + " &mdash; these are all common locations for ACMs.");
+    }
+    body.push("Recommendation: arrange an asbestos survey before any DIY work, renovation or demolition. Do not drill, cut, sand or disturb suspect materials.");
+  } else if (builtUnsure || refurbUnsure || materialFlags.length === 1) {
+    level = 'medium';
+    headline = 'Possible asbestos risk &mdash; age not fully confirmed';
+    body.push("The build/refurbishment date couldn't be fully confirmed, or only limited risk indicators were found. Since asbestos use was widespread before the 2000 ban, it's worth confirming the construction date via the EPC register or historic aerial imagery linked above.");
+    if (materialFlags.length) {
+      body.push("Flagged material: " + materialFlagLabels(materialFlags) + ".");
+    }
+    body.push("Recommendation: treat with caution until the age is confirmed, particularly before any building work.");
+  } else {
+    level = 'low';
+    headline = 'Low likelihood of asbestos-containing materials';
+    body.push("Based on the information given, the property appears to have been built and refurbished after the 2000 ban, with no common risk materials flagged.");
+  }
+
+  if (renovationPlanned && level !== 'high') {
+    body.push("Because you're planning renovation, extension or demolition work, a refurbishment/demolition asbestos survey is a legal requirement before intrusive work begins on any relevant building, regardless of the risk level above.");
+  }
+
+  const resultCard = document.getElementById('resultCard');
+  resultCard.className = level;
+  document.getElementById('riskBadge').className = 'badge ' + level;
+  document.getElementById('riskBadge').textContent = level === 'high' ? 'Higher risk' : level === 'medium' ? 'Uncertain / medium risk' : 'Lower risk';
+  document.getElementById('riskHeadline').textContent = headline;
+  document.getElementById('riskBody').innerHTML = '<ul>' + body.map(b => `<li>${b}</li>`).join('') + '</ul>';
+
+  const legalNote = document.getElementById('legalNote');
+  if (legalFlags.length) {
+    legalNote.style.display = 'block';
+    legalNote.innerHTML = "<strong>Legal duty to manage:</strong> " +
+      (legalFlags.includes('nondomestic') ? "As a non-domestic property, " : "As a shared/communal area, ") +
+      "the Control of Asbestos Regulations 2012 place a legal 'duty to manage' asbestos on whoever is responsible for maintenance and repair &mdash; they must take reasonable steps to find out whether ACMs are present and manage them.";
+  } else {
+    legalNote.style.display = 'none';
+  }
+
+  resultCard.style.display = 'block';
+  resultCard.scrollIntoView({behavior: 'smooth'});
+}
+
+function materialFlagLabels(flags) {
+  const map = {
+    artex: 'textured coatings',
+    cement: 'cement roofing/pipework',
+    lagging: 'pipe/boiler lagging or old tanks',
+    tiles: 'old floor tiles',
+    board: 'possible asbestos insulating board'
+  };
+  return flags.map(f => map[f]).join(', ');
+}
+
+function resetAll() {
+  document.getElementById('houseInput').value = '';
+  document.getElementById('postcodeInput').value = '';
+  document.getElementById('ageBand').value = '';
+  document.getElementById('refurb').value = 'no';
+  document.querySelectorAll('#checklist input[type=checkbox]').forEach(c => c.checked = false);
+  document.getElementById('addressResult').style.display = 'none';
+  document.getElementById('ageStep').style.display = 'none';
+  document.getElementById('checklistStep').style.display = 'none';
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('addressError').style.display = 'none';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
